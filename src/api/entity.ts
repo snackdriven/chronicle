@@ -27,11 +27,11 @@ export const entityRouter: ExpressRouter = Router();
 const EntityCreateSchema = z.object({
   type: z.string().min(1),
   name: z.string().min(1),
-  properties: z.record(z.any()).optional(),
+  properties: z.record(z.string(), z.any()).optional(),
 });
 
 const EntityUpdateSchema = z.object({
-  properties: z.record(z.any()),
+  properties: z.record(z.string(), z.any()),
   changed_by: z.string().optional(),
   change_reason: z.string().optional(),
 });
@@ -40,7 +40,7 @@ const RelationCreateSchema = z.object({
   from: z.string().min(1),
   relation: z.string().min(1),
   to: z.string().min(1),
-  properties: z.record(z.any()).optional(),
+  properties: z.record(z.string(), z.any()).optional(),
 });
 
 /**
@@ -142,7 +142,7 @@ entityRouter.post('/:type', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -226,7 +226,7 @@ entityRouter.put('/:type/:name', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof NotFoundError) {
@@ -377,7 +377,7 @@ entityRouter.post('/relations', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError || error instanceof NotFoundError) {

@@ -4,8 +4,6 @@
  */
 
 import { z } from 'zod';
-// @ts-ignore - zod-to-json-schema has deep type instantiation issues
-import { zodToJsonSchema } from 'zod-to-json-schema';
 
 // ============================================================================
 // Timeline Event Schemas
@@ -18,7 +16,7 @@ export const storeTimelineEventSchema = z.object({
   timestamp: z.union([z.number(), z.string()]).describe('Unix timestamp in milliseconds or ISO 8601 string'),
   type: z.string().describe('Event type (e.g., jira_ticket, spotify_play, calendar_event)'),
   title: z.string().optional().describe('Human-readable title/summary'),
-  metadata: z.record(z.any()).optional().describe('Lightweight metadata stored inline'),
+  metadata: z.record(z.string(), z.any()).optional().describe('Lightweight metadata stored inline'),
   namespace: z.string().optional().describe('Optional namespace for organizing events'),
 });
 
@@ -43,7 +41,7 @@ export const getEventSchema = z.object({
  */
 export const expandEventSchema = z.object({
   event_id: z.string().describe('Event ID to expand'),
-  full_data: z.record(z.any()).describe('Full event data to store'),
+  full_data: z.record(z.string(), z.any()).describe('Full event data to store'),
 });
 
 /**
@@ -70,7 +68,7 @@ export const updateEventSchema = z.object({
   event_id: z.string().describe('Event ID to update'),
   updates: z.object({
     title: z.string().optional(),
-    metadata: z.record(z.any()).optional(),
+    metadata: z.record(z.string(), z.any()).optional(),
     namespace: z.string().optional(),
     timestamp: z.union([z.number(), z.string()]).optional(),
   }).describe('Fields to update'),
@@ -167,7 +165,7 @@ export const upsertEntitySchema = z.object({
   id: z.string().optional().describe('Entity ID (optional for creation)'),
   type: z.string().describe('Entity type (e.g., person, project, artist)'),
   name: z.string().min(1).describe('Entity name'),
-  properties: z.record(z.any()).optional().describe('Entity properties'),
+  properties: z.record(z.string(), z.any()).optional().describe('Entity properties'),
 });
 
 /**
@@ -184,7 +182,7 @@ export const createRelationSchema = z.object({
   from: z.string().describe('Source entity ID or name'),
   relation: z.string().describe('Relation type'),
   to: z.string().describe('Target entity ID or name'),
-  properties: z.record(z.any()).optional().describe('Relation properties'),
+  properties: z.record(z.string(), z.any()).optional().describe('Relation properties'),
 });
 
 /**
@@ -239,12 +237,7 @@ export const cleanExpiredMemoriesSchema = z.object({}).strict();
  * Convert a Zod schema to JSON Schema for MCP tool definitions
  */
 export function toJsonSchema(schema: z.ZodTypeAny): any {
-  // @ts-ignore - zodToJsonSchema has type instantiation issues
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return zodToJsonSchema(schema, {
-    target: 'jsonSchema7',
-    $refStrategy: 'none',
-  });
+  return z.toJSONSchema(schema, { target: 'draft-7' });
 }
 
 /**
@@ -269,7 +262,7 @@ export function safeValidate<T>(schema: z.ZodType<T>, input: unknown): {
   } else {
     return {
       success: false,
-      error: result.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', '),
+      error: result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', '),
     };
   }
 }
@@ -281,7 +274,7 @@ export function errorResponse(error: unknown): { error: string; details?: any } 
   if (error instanceof Error) {
     return {
       error: error.message,
-      details: error instanceof z.ZodError ? error.errors : undefined,
+      details: error instanceof z.ZodError ? error.issues : undefined,
     };
   }
   return { error: String(error) };

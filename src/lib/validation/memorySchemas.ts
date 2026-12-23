@@ -12,7 +12,7 @@ export const timelineEventSchema = z.object({
     .regex(/^[a-z0-9_-]+$/, 'Namespace must contain only lowercase letters, numbers, hyphens, and underscores')
     .optional()
     .or(z.literal('')),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export type TimelineEventFormData = z.infer<typeof timelineEventSchema>;
