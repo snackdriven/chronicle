@@ -25,12 +25,12 @@ const TimelineEventSchema = z.object({
   timestamp: z.union([z.number(), z.string()]),
   type: z.string().min(1),
   title: z.string().optional(),
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
   namespace: z.string().optional(),
 });
 
 const ExpandEventSchema = z.object({
-  full_data: z.record(z.any()),
+  full_data: z.record(z.string(), z.any()),
 });
 
 const DateParamSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD');
@@ -57,7 +57,7 @@ timelineRouter.get('/:date', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -120,7 +120,7 @@ timelineRouter.post('/:event_id/expand', async (req: Request, res: Response) => 
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof NotFoundError) {
@@ -160,7 +160,7 @@ timelineRouter.get('/range', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -196,7 +196,7 @@ timelineRouter.get('/:date/summary', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -233,7 +233,7 @@ timelineRouter.post('/', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -269,7 +269,7 @@ timelineRouter.put('/:event_id', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof NotFoundError) {

@@ -131,7 +131,7 @@ memoryRouter.post('/bulk', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -170,7 +170,7 @@ memoryRouter.delete('/bulk', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else {
@@ -265,7 +265,7 @@ memoryRouter.post('/', async (req: Request, res: Response) => {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
     } else if (error instanceof ValidationError) {
@@ -315,7 +315,7 @@ memoryRouter.put('/:key/ttl', async (req: Request, res: Response): Promise<void>
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
+          message: error.issues[0].message,
         },
       });
       return;
